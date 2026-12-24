@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Maison Chinasa — a glamorous 3D luxury fashion boutique game built with Three.js." />
+  <title>Maison Chinasa — 3D Luxury Fashion Boutique</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23fdecef' stroke='%23c69c53' stroke-width='4'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='32' font-weight='700' fill='%239c7432'%3EM%3C/text%3E%3C/svg%3E" />
+
+  <!-- Elegant Editorial & Clean Sans Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js & Addons via CDN Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- ======================================================================
+       SECTION 2: CSS STYLING
+       Blush-pink, cream, and brushed-gold mobile-first luxury boutique theme.
+       ====================================================================== -->
+  <style>
+    :root {
+      --blush-50:  #fff7f8;
+      --blush-100: #fdecef;
+      --blush-200: #f7d3da;
+      --blush-300: #efb2bf;
+      --blush-400: #e18499;
+      --cream:     #fbf6f0;
+      --gold:      #c69c53;
+      --gold-light:#e8cb8e;
+      --gold-dark: #9c7432;
+      --ink:       #3d282e;
+      --ink-soft:  #755961;
+      --glass-bg:  rgba(255, 248, 249, 0.82);
+      --glass-line:rgba(198, 156, 83, 0.38);
+      --shadow-lg: 0 14px 36px rgba(92, 48, 60, 0.16);
+      --shadow-md: 0 8px 20px rgba(92, 48, 60, 0.12);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* Game opens straight into the 3D boutique — no blocking loading overlay */
+
+    /* ---------------- Top HUD Bar ---------------- */
+    .top-hud {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .brand-card,
+    .stats-bar {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow-md);
+    }
+
+    .brand-card {
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .brand-card h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .brand-card p {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-top: 2px;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .coin-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      box-shadow: 0 2px 8px rgba(156, 116, 50, 0.35);
+    }
+
+    .divider-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.6;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-line);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* ---------------- Step Progress Pill ---------------- */
+    .step-strip {
+      position: fixed;
+      top: max(70px, calc(env(safe-area-inset-top) + 58px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 19;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 249, 250, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-line);
+      box-shadow: 0 6px 18px rgba(92, 48, 60, 0.08);
+      pointer-events: none;
+    }
+
+    .step-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      color: var(--ink-soft);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .step-chip.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--blush-400), var(--gold));
+      box-shadow: 0 3px 10px rgba(225, 132, 153, 0.35);
+    }
+
+    .step-chip.done {
+      color: var(--gold-dark);
+      background: rgba(232, 203, 142, 0.28);
+    }
+
+    /* ---------------- Speech Bubble (3D Projected) ---------------- */
+    #speech-bubble {
+      position: fixed;
+      left: 50%;
+      top: 30%;
+      transform: translate(-50%, -100%);
+      z-index: 15;
+      max-width: min(240px, 68vw);
+      padding: 10px 15px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    #speech-bubble.visible {
+      opacity: 1;
+    }
+
+    #speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border-right: 1.5px solid var(--gold);
+      border-bottom: 1.5px solid var(--gold);
+    }
+
+    .bubble-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-bottom: 3px;
+    }
+
+    .bubble-text {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    /* ---------------- Floating Coin Toast ---------------- */
+    #coin-toast {
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      z-index: 30;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #fffdf8, #f7e4b9);
+      border: 1.5px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #coin-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -120%) scale(1.06);
+    }
+
+    /* ---------------- Bottom Action Dock (Mobile-First) ---------------- */
+    .bottom-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 20;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-line);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dock-hint {
+      font-size: 12px;
+      color: var(--ink-soft);
+      text-align: right;
+    }
+
+    .outfit-row {
+      display: none;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .outfit-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .outfit-row.visible {
+      display: flex;
+    }
+
+    .outfit-btn {
+      flex: 1 0 auto;
+      min-width: 112px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid rgba(198, 156, 83, 0.35);
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .outfit-btn strong {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .outfit-btn span {
+      font-size: 11px;
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
+    .outfit-btn.selected {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, #fff5f7, #f9ebd0);
+      box-shadow: 0 4px 12px rgba(198, 156, 83, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--blush-400) 0%, #d49679 45%, var(--gold) 100%);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(212, 134, 153, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      box-shadow: 0 10px 26px rgba(198, 156, 83, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.58;
+      cursor: wait;
+    }
+
+    @media (max-width: 480px) {
+      .step-chip {
+        font-size: 10px;
+        padding: 3px 7px;
+      }
+      .brand-card p {
+        display: none;
+      }
+      .dock-title {
+        font-size: 18px;
+      }
+      .dock-hint {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       SECTION 1: HTML UI
+       Clean, mobile-friendly HUD, loading overlay, speech bubble & bottom dock.
+       ====================================================================== -->
+  <div id="canvas-container" aria-label="3D Luxury Fashion Boutique Scene"></div>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="brand-card">
+      <h1>Maison Chinasa</h1>
+      <p>Luxury Atelier</p>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill" title="Naira Coins Earned">
+        <span class="coin-badge">₦</span>
+        <span id="coin-balance">0</span>
+      </div>
+      <span class="divider-dot" aria-hidden="true"></span>
+      <div class="stat-pill" title="Clients Styled">
+        <span id="clients-count">0</span>
+        <span style="font-size:11px;color:var(--ink-soft);font-weight:600;">VIP</span>
+      </div>
+      <button id="btn-reset-cam" class="icon-btn" type="button" title="Reset Camera View" aria-label="Reset Camera View">↺</button>
+    </div>
+  </header>
+
+  <!-- 4-Step Progress Strip -->
+  <nav class="step-strip" aria-label="Boutique Workflow Steps">
+    <span class="step-chip active" data-step="0">1. Arrive</span>
+    <span class="step-chip" data-step="1">2. Racks</span>
+    <span class="step-chip" data-step="2">3. Mirror</span>
+    <span class="step-chip" data-step="3">4. Checkout</span>
+  </nav>
+
+  <!-- Floating Client Speech Bubble -->
+  <div id="speech-bubble" aria-live="polite">
+    <span class="bubble-tag" id="bubble-tag">VIP Request</span>
+    <div class="bubble-text" id="bubble-text">“Owambe Glam”</div>
+  </div>
+
+  <!-- Floating Coin Reward Toast -->
+  <div id="coin-toast">+₦185,000</div>
+
+  <!-- Mobile-Friendly Bottom Controls -->
+  <section class="bottom-dock" aria-label="Boutique Controls">
+    <div class="dock-header">
+      <h2 class="dock-title" id="dock-title">Client Arriving</h2>
+      <span class="dock-hint" id="dock-hint">Drag to rotate • Pinch to zoom</span>
+    </div>
+
+    <!-- Outfit selector buttons (visible during Step 3: Try On Outfits) -->
+    <div class="outfit-row" id="outfit-row"></div>
+
+    <!-- Main state action button -->
+    <button id="primary-action" class="primary-btn" type="button" disabled>
+      Welcome Client...
+    </button>
+  </section>
+
+  <!-- ======================================================================
+       MAIN MODULE SCRIPT
+       Organized into:
+         - Section 3: Three.js Scene & Boutique Interior
+         - Section 4: GLB Loader & Character Normalization
+         - Section 5: Sculpted 3D Props & Sparkle Particles
+         - Section 6: Boutique 4-Step State Machine
+         - Section 7: Animation Loop & Resize Handler
+       ====================================================================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    /* ======================================================================
+       SECTION 3: THREE.JS SCENE & BOUTIQUE INTERIOR
+       Warm studio lighting, cream marble floors, blush-pink fluted walls,
+       curved glass-and-gold cashier desk (left), clothing racks & illuminated
+       glass shelves (center-back), and full-length gold mirror (right).
+       ====================================================================== */
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xfbf1f2);
+    scene.fog = new THREE.Fog(0xfbf1f2, 13, 24);
+
+    // Camera tuned for a gorgeous view on both mobile portrait and desktop
+    const isMobile = window.innerWidth < 768;
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 60);
+    const DEFAULT_CAM_POS = isMobile
+      ? new THREE.Vector3(0.0, 2.95, 11.4)
+      : new THREE.Vector3(0.0, 2.75, 8.6);
+    const DEFAULT_CAM_TARGET = new THREE.Vector3(0.0, 1.25, -0.4);
+    camera.position.copy(DEFAULT_CAM_POS);
+    if (window.innerWidth / window.innerHeight < 0.78) {
+      camera.fov = 56;
+      camera.updateProjectionMatrix();
+    }
+
+    // Renderer with soft shadows & ACES filmic tone mapping
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: isMobile ? 'default' : 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    // Smooth touch-friendly OrbitControls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(DEFAULT_CAM_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 14.5;
+    controls.minPolarAngle = 0.35;
+    controls.maxPolarAngle = Math.PI * 0.48; // Stay above floor
+    controls.minAzimuthAngle = -Math.PI * 0.42;
+    controls.maxAzimuthAngle = Math.PI * 0.42;
+    controls.enablePan = false;
+    controls.update();
+
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      cameraTargetGoal = DEFAULT_CAM_TARGET.clone();
+      cameraPosGoal = DEFAULT_CAM_POS.clone();
+      camTransitionActive = true;
+    });
+
+    // Warm studio lighting
+    const hemiLight = new THREE.HemisphereLight(0xfffaf4, 0xf2d5dc, 1.15);
+    hemiLight.position.set(0, 8, 0);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff2e2, 1.65);
+    keyLight.position.set(4.5, 8.5, 6.2);
+    keyLight.castShadow = true;
+    const shadowSize = isMobile ? 1024 : 2048;
+    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 22;
+    keyLight.shadow.camera.left = -6.8;
+    keyLight.shadow.camera.right = 6.8;
+    keyLight.shadow.camera.top = 6.8;
+    keyLight.shadow.camera.bottom = -6.8;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.normalBias = 0.02;
+    scene.add(keyLight);
+
+    // Subtle blush-pink fill light from the left & warm gold rim light from behind
+    const fillLight = new THREE.DirectionalLight(0xffdce5, 0.75);
+    fillLight.position.set(-5.5, 4.0, 3.0);
+    scene.add(fillLight);
+
+    const shelfGlow = new THREE.PointLight(0xffebd2, 2.2, 8.0, 1.5);
+    shelfGlow.position.set(0, 2.6, -2.5);
+    scene.add(shelfGlow);
+
+    const mirrorGlow = new THREE.PointLight(0xfff1dc, 1.8, 6.5, 1.5);
+    mirrorGlow.position.set(2.5, 2.2, -0.1);
+    scene.add(mirrorGlow);
+
+    const cashierGlow = new THREE.PointLight(0xffe9ef, 1.4, 5.5, 1.5);
+    cashierGlow.position.set(-2.6, 2.4, 0.9);
+    scene.add(cashierGlow);
+
+    // Helper: procedural cream & rose-gold marble floor texture
+    function createMarbleTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fdf8f3';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle marble veins
+      ctx.strokeStyle = 'rgba(218, 190, 184, 0.42)';
+      for (let i = 0; i < 16; i++) {
+        ctx.lineWidth = 1 + Math.random() * 2.5;
+        ctx.beginPath();
+        let x = Math.random() * 512;
+        let y = 0;
+        ctx.moveTo(x, y);
+        while (y < 512) {
+          x += (Math.random() - 0.5) * 44;
+          y += 28 + Math.random() * 24;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Soft gold tile grout lines
+      ctx.strokeStyle = 'rgba(198, 156, 83, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, 0, 256, 256);
+      ctx.strokeRect(256, 0, 256, 256);
+      ctx.strokeRect(0, 256, 256, 256);
+      ctx.strokeRect(256, 256, 256, 256);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 3);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Shared luxury materials
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xd4af64,
+      metalness: 0.88,
+      roughness: 0.24,
+    });
+    const creamMat = new THREE.MeshStandardMaterial({
+      color: 0xfbf4ec,
+      roughness: 0.58,
+      metalness: 0.04,
+    });
+    const blushWallMat = new THREE.MeshStandardMaterial({
+      color: 0xf7dde3,
+      roughness: 0.72,
+      metalness: 0.02,
+    });
+    const blushVelvetMat = new THREE.MeshStandardMaterial({
+      color: 0xebb9c5,
+      roughness: 0.92,
+      metalness: 0.02,
+    });
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.32,
+      roughness: 0.08,
+      metalness: 0.15,
+      depthWrite: false,
+    });
+    const ledStripMat = new THREE.MeshStandardMaterial({
+      color: 0xfff5e4,
+      emissive: 0xffdfad,
+      emissiveIntensity: 1.4,
+      roughness: 0.2,
+    });
+
+    // Boutique room shell (floor, back wall, side walls, gold trim)
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(12.5, 10.5),
+      new THREE.MeshStandardMaterial({
+        map: createMarbleTexture(),
+        roughness: 0.22,
+        metalness: 0.08,
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Subtle runner rug leading from entrance toward shelves
+    const runnerRug = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 0.018, 4.6),
+      new THREE.MeshStandardMaterial({ color: 0xf9e7ec, roughness: 0.94 })
+    );
+    runnerRug.position.set(0, 0.009, 1.1);
+    runnerRug.receiveShadow = true;
+    scene.add(runnerRug);
+
+    const runnerBorder = new THREE.Mesh(
+      new THREE.BoxGeometry(2.5, 0.012, 4.7),
+      goldMat
+    );
+    runnerBorder.position.set(0, 0.006, 1.1);
+    scene.add(runnerBorder);
+
+    function buildWall(w, h, d, x, y, z, rotY = 0) {
+      const g = new THREE.Group();
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), blushWallMat);
+      wall.receiveShadow = true;
+      g.add(wall);
+
+      // Cream wainscoting lower panel
+      const wainscot = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 1.05, d + 0.04), creamMat);
+      wainscot.position.y = -h / 2 + 0.525;
+      wainscot.receiveShadow = true;
+      g.add(wainscot);
+
+      // Brushed-gold chair rail & baseboard
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.05, d + 0.06), goldMat);
+      rail.position.y = -h / 2 + 1.06;
+      g.add(rail);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.07, d + 0.06), goldMat);
+      base.position.y = -h / 2 + 0.035;
+      g.add(base);
+
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+      return g;
+    }
+
+    buildWall(11.6, 4.6, 0.25, 0, 2.3, -3.7);               // Back wall
+    buildWall(8.6, 4.6, 0.25, -5.6, 2.3, 0.5, Math.PI / 2); // Left wall
+    buildWall(8.6, 4.6, 0.25, 5.6, 2.3, 0.5, -Math.PI / 2); // Right wall
+
+    // Elegant gold arched boutique signage on the back wall
+    const signCanvas = document.createElement('canvas');
+    signCanvas.width = 1024;
+    signCanvas.height = 256;
+    const sCtx = signCanvas.getContext('2d');
+    sCtx.fillStyle = '#fbf4ec';
+    sCtx.fillRect(0, 0, 1024, 256);
+    sCtx.strokeStyle = '#c69c53';
+    sCtx.lineWidth = 10;
+    sCtx.strokeRect(18, 18, 988, 220);
+    sCtx.fillStyle = '#3d282e';
+    sCtx.font = '700 84px Georgia, serif';
+    sCtx.textAlign = 'center';
+    sCtx.textBaseline = 'middle';
+    sCtx.fillText('MAISON CHINASA', 512, 114);
+    sCtx.fillStyle = '#9c7432';
+    sCtx.font = '600 30px sans-serif';
+    sCtx.fillText('LUXURY  •  ATELIER  •  LAGOS', 512, 182);
+
+    const signTex = new THREE.CanvasTexture(signCanvas);
+    signTex.colorSpace = THREE.SRGBColorSpace;
+    const signBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(3.4, 0.85, 0.08),
+      [goldMat, goldMat, goldMat, goldMat, new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.35 }), goldMat]
+    );
+    signBoard.position.set(0, 3.35, -3.52);
+    scene.add(signBoard);
+
+    // Overhead circular ring chandelier
+    const chandelierGroup = new THREE.Group();
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.045, 16, 64), goldMat);
+    outerRing.rotation.x = Math.PI / 2;
+    chandelierGroup.add(outerRing);
+    const glowRing = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.028, 12, 64), ledStripMat);
+    glowRing.rotation.x = Math.PI / 2;
+    glowRing.position.y = -0.04;
+    chandelierGroup.add(glowRing);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.1, 8), goldMat);
+      rod.position.set(Math.cos(a) * 1.15, 0.55, Math.sin(a) * 1.15);
+      chandelierGroup.add(rod);
+    }
+    chandelierGroup.position.set(0, 4.05, -0.3);
+    scene.add(chandelierGroup);
+
+    // --- 1. Curved Glass-and-Gold Cashier Desk (LEFT) ---
+    function buildCashierDesk() {
+      const desk = new THREE.Group();
+
+      // Curved semi-cylindrical blush counter base
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.18, 1.22, 0.96, 36, 1, false, -Math.PI * 0.15, Math.PI * 1.12),
+        blushVelvetMat
+      );
+      base.position.y = 0.48;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      desk.add(base);
+
+      // Brushed-gold bottom & top bands
+      const goldBottom = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.24, 1.24, 0.07, 36, 1, false, -Math.PI * 0.15, Math.PI * 1.12),
+        goldMat
+      );
+      goldBottom.position.y = 0.035;
+      desk.add(goldBottom);
+
+      const glassTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.28, 1.28, 0.055, 36, 1, false, -Math.PI * 0.15, Math.PI * 1.12),
+        creamMat
+      );
+      glassTop.position.y = 0.99;
+      glassTop.castShadow = true;
+      glassTop.receiveShadow = true;
+      desk.add(glassTop);
+
+      // Curved glass display panel rising slightly around the front
+      const glassShield = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.27, 1.27, 0.24, 36, 1, true, -Math.PI * 0.12, Math.PI * 1.06),
+        glassMat
+      );
+      glassShield.position.y = 1.14;
+      desk.add(glassShield);
+
+      const shieldRim = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.276, 1.276, 0.032, 36, 1, true, -Math.PI * 0.12, Math.PI * 1.06),
+        goldMat
+      );
+      shieldRim.position.y = 1.26;
+      desk.add(shieldRim);
+
+      // Chic mini gold POS tablet & rose vase
+      const posStand = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.04), goldMat);
+      posStand.position.set(0.25, 1.08, 0.72);
+      posStand.rotation.x = -0.35;
+      posStand.rotation.y = 0.35;
+      desk.add(posStand);
+
+      const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.22, 16), goldMat);
+      vase.position.set(-0.32, 1.13, 0.74);
+      desk.add(vase);
+
+      for (let i = 0; i < 4; i++) {
+        const rose = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.065, 1),
+          new THREE.MeshStandardMaterial({ color: i % 2 ? 0xf29cb0 : 0xffe4ea, roughness: 0.65 })
+        );
+        rose.position.set(-0.32 + Math.cos(i * 1.6) * 0.06, 1.28 + (i % 2) * 0.04, 0.74 + Math.sin(i * 1.6) * 0.06);
+        desk.add(rose);
+      }
+
+      desk.position.set(-3.15, 0, 0.45);
+      desk.rotation.y = 0.65;
+      scene.add(desk);
+    }
+    buildCashierDesk();
+
+    // --- 2. Brushed-Gold Clothing Racks & Illuminated Glass Shelves (CENTER-BACK) ---
+    function buildClothingRack(x, z, rotY = 0) {
+      const rack = new THREE.Group();
+
+      // Base frame
+      const baseBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.045, 0.56), goldMat);
+      baseBar.position.y = 0.04;
+      baseBar.castShadow = true;
+      rack.add(baseBar);
+
+      // Uprights
+      [-0.82, 0.82].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.88, 12), goldMat);
+        post.position.set(px, 0.96, 0);
+        post.castShadow = true;
+        rack.add(post);
+      });
+
+      // Top rail
+      const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.72, 12), goldMat);
+      topBar.rotation.z = Math.PI / 2;
+      topBar.position.y = 1.88;
+      rack.add(topBar);
+
+      // Hanging couture garments in blush, ivory, champagne & rose
+      const dressColors = [0xf4b6c4, 0xfff3e6, 0xd8a35a, 0xe88ca3, 0xf9dde4, 0xcf9b7e];
+      for (let i = 0; i < 6; i++) {
+        const gx = -0.58 + i * 0.23;
+        const hanger = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.008, 6, 12, Math.PI), goldMat);
+        hanger.position.set(gx, 1.83, 0);
+        rack.add(hanger);
+
+        const dressMat = new THREE.MeshStandardMaterial({
+          color: dressColors[(i + (x > 0 ? 2 : 0)) % dressColors.length],
+          roughness: 0.45,
+          metalness: i % 3 === 2 ? 0.35 : 0.05,
+        });
+        const gown = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.145, 0.96 + (i % 2) * 0.14, 10), dressMat);
+        gown.position.set(gx, 1.32 - (i % 2) * 0.07, 0);
+        gown.scale.set(0.65, 1, 1.15);
+        gown.castShadow = true;
+        rack.add(gown);
+      }
+
+      rack.position.set(x, 0, z);
+      rack.rotation.y = rotY;
+      scene.add(rack);
+    }
+
+    buildClothingRack(-2.15, -2.55, 0.18);
+    buildClothingRack(2.15, -2.55, -0.18);
+
+    // --- 5a. Sculpted 3D Luxury Handbag & Stiletto Heel Props ---
+    function createHandbag(colorHex = 0xec8ea5) {
+      const bag = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.32, metalness: 0.12 });
+
+      // Trapezoid purse body
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.21, 0.12), bodyMat);
+      body.position.y = 0.105;
+      body.castShadow = true;
+      bag.add(body);
+
+      // Front flap & brushed-gold clasp
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.285, 0.095, 0.025), bodyMat);
+      flap.position.set(0, 0.155, 0.062);
+      bag.add(flap);
+
+      const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.02), goldMat);
+      clasp.position.set(0, 0.11, 0.078);
+      bag.add(clasp);
+
+      // Arched top handle
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.011, 8, 20, Math.PI), goldMat);
+      handle.position.set(0, 0.21, 0);
+      bag.add(handle);
+
+      return bag;
+    }
+
+    function createHeel(colorHex = 0xf2b5c4) {
+      const shoe = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.22, metalness: 0.28 });
+
+      // Forefoot sole
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.16), mat);
+      sole.position.set(0, 0.014, 0.06);
+      sole.castShadow = true;
+      shoe.add(sole);
+
+      // Toe strap
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 18, Math.PI), goldMat);
+      strap.position.set(0, 0.028, 0.08);
+      shoe.add(strap);
+
+      // Arch connecting toe to heel
+      const arch = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.022, 0.13), mat);
+      arch.position.set(0, 0.075, -0.02);
+      arch.rotation.x = 0.62;
+      shoe.add(arch);
+
+      // Stiletto heel spike
+      const heel = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.008, 0.125, 10), goldMat);
+      heel.position.set(0, 0.062, -0.072);
+      heel.castShadow = true;
+      shoe.add(heel);
+
+      return shoe;
+    }
+
+    // Center Illuminated Glass Shelves displaying handbags & heels
+    function buildDisplayShelves() {
+      const unit = new THREE.Group();
+
+      // Gold outer posts
+      const xs = [-0.95, 0.95];
+      const zs = [-0.26, 0.26];
+      xs.forEach(px => zs.forEach(pz => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.38, 12), goldMat);
+        post.position.set(px, 1.19, pz);
+        post.castShadow = true;
+        unit.add(post);
+      }));
+
+      // Cream base plinth
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.22, 0.62), creamMat);
+      plinth.position.y = 0.11;
+      plinth.receiveShadow = true;
+      unit.add(plinth);
+
+      // 3 illuminated glass shelf levels
+      const heights = [0.85, 1.52, 2.18];
+      heights.forEach((h, idx) => {
+        const shelfGlass = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.028, 0.52), glassMat);
+        shelfGlass.position.y = h;
+        shelfGlass.receiveShadow = true;
+        unit.add(shelfGlass);
+
+        const frontTrim = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.032, 0.028), goldMat);
+        frontTrim.position.set(0, h, 0.26);
+        unit.add(frontTrim);
+
+        // Warm LED light bar under upper frame
+        const led = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.016, 0.02), ledStripMat);
+        led.position.set(0, h + 0.018, -0.22);
+        unit.add(led);
+
+        // Place curated handbags & heels on shelves
+        if (idx === 0) {
+          const h1 = createHeel(0xf2a1b4); h1.position.set(-0.55, h + 0.015, 0.02); h1.rotation.y = 0.4; unit.add(h1);
+          const h2 = createHeel(0xd4af64); h2.position.set(-0.18, h + 0.015, 0.02); h2.rotation.y = -0.3; unit.add(h2);
+          const h3 = createHeel(0xfff1f4); h3.position.set(0.22, h + 0.015, 0.02);  h3.rotation.y = 0.35; unit.add(h3);
+          const h4 = createHeel(0xe47e98); h4.position.set(0.6, h + 0.015, 0.02);   h4.rotation.y = -0.4; unit.add(h4);
+        } else if (idx === 1) {
+          const b1 = createHandbag(0xee8ca3); b1.position.set(-0.58, h + 0.015, 0); b1.rotation.y = 0.22; unit.add(b1);
+          const b2 = createHandbag(0xf8f0e4); b2.position.set(0.0, h + 0.015, 0);   unit.add(b2);
+          const b3 = createHandbag(0xd4a45c); b3.position.set(0.58, h + 0.015, 0);  b3.rotation.y = -0.22; unit.add(b3);
+        } else {
+          const b4 = createHandbag(0xf4b6c4); b4.position.set(-0.42, h + 0.015, 0); b4.rotation.y = 0.15; unit.add(b4);
+          const h5 = createHeel(0xd8b068);    h5.position.set(0.06, h + 0.015, 0);  h5.rotation.y = 0.5;  unit.add(h5);
+          const b5 = createHandbag(0xffe9ee); b5.position.set(0.5, h + 0.015, 0);   b5.rotation.y = -0.18; unit.add(b5);
+        }
+      });
+
+      unit.position.set(0, 0, -2.95);
+      scene.add(unit);
+    }
+    buildDisplayShelves();
+
+    // --- 3. Full-Length Gold-Framed Fitting Mirror (RIGHT) ---
+    function buildFittingMirror() {
+      const mirrorGroup = new THREE.Group();
+
+      // Circular blush velvet & gold pedestal rug in front of mirror
+      const rug = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.2, 0.032, 48), blushVelvetMat);
+      rug.position.set(-0.92, 0.016, 0.0);
+      rug.receiveShadow = true;
+      mirrorGroup.add(rug);
+
+      const rugRim = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.022, 10, 64), goldMat);
+      rugRim.rotation.x = Math.PI / 2;
+      rugRim.position.set(-0.92, 0.03, 0.0);
+      mirrorGroup.add(rugRim);
+
+      // Ornate gold mirror frame standing vertically facing the client
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.48, 1.48), goldMat);
+      frame.position.set(0, 1.28, 0);
+      frame.castShadow = true;
+      mirrorGroup.add(frame);
+
+      // Arch crown at top of mirror (aligned cleanly along X depth, arching in +Y across Z width)
+      const archFrame = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.74, 0.74, 0.08, 36, 1, false, 0, Math.PI),
+        goldMat
+      );
+      archFrame.rotation.z = Math.PI / 2;
+      archFrame.position.set(0, 2.50, 0);
+      mirrorGroup.add(archFrame);
+
+      // Luminous reflective mirror sheen texture (looks bright & glamorous without an HDR envMap)
+      const mCanvas = document.createElement('canvas');
+      mCanvas.width = 256;
+      mCanvas.height = 512;
+      const mCtx = mCanvas.getContext('2d');
+      const grad = mCtx.createLinearGradient(0, 0, 256, 512);
+      grad.addColorStop(0.0, '#fff7fa');
+      grad.addColorStop(0.28, '#eedee5');
+      grad.addColorStop(0.46, '#ffffff');
+      grad.addColorStop(0.54, '#f8edf2');
+      grad.addColorStop(0.78, '#e3d5dc');
+      grad.addColorStop(1.0, '#fdf5f8');
+      mCtx.fillStyle = grad;
+      mCtx.fillRect(0, 0, 256, 512);
+      const mirrorTex = new THREE.CanvasTexture(mCanvas);
+      mirrorTex.colorSpace = THREE.SRGBColorSpace;
+
+      const mirrorSurfaceMat = new THREE.MeshStandardMaterial({
+        map: mirrorTex,
+        color: 0xffffff,
+        metalness: 0.25,
+        roughness: 0.08,
+        emissive: 0xfff0f5,
+        emissiveIntensity: 0.35,
+      });
+      const surface = new THREE.Mesh(new THREE.BoxGeometry(0.095, 2.34, 1.32), mirrorSurfaceMat);
+      surface.position.set(-0.01, 1.28, 0);
+      mirrorGroup.add(surface);
+
+      const archSurface = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.66, 0.66, 0.095, 36, 1, false, 0, Math.PI),
+        mirrorSurfaceMat
+      );
+      archSurface.rotation.z = Math.PI / 2;
+      archSurface.position.set(-0.01, 2.45, 0);
+      mirrorGroup.add(archSurface);
+
+      // Soft vanity LED halo strip around mirror edges
+      [-0.72, 0.72].forEach(zOff => {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.32, 0.025), ledStripMat);
+        strip.position.set(-0.055, 1.28, zOff);
+        mirrorGroup.add(strip);
+      });
+
+      mirrorGroup.position.set(3.45, 0, -0.35);
+      mirrorGroup.rotation.y = 0.22;
+      scene.add(mirrorGroup);
+    }
+    buildFittingMirror();
+
+    // Decorative potted plant in brushed-gold planter (back-left & back-right corners)
+    function addLuxuryPlant(x, z) {
+      const p = new THREE.Group();
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.2, 0.52, 20), goldMat);
+      pot.position.y = 0.26;
+      pot.castShadow = true;
+      p.add(pot);
+
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.045, 0.9, 8),
+        new THREE.MeshStandardMaterial({ color: 0x6f5541, roughness: 0.9 })
+      );
+      stem.position.y = 0.82;
+      p.add(stem);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x8ea98f, roughness: 0.65 });
+      for (let i = 0; i < 6; i++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), leafMat);
+        const a = (i / 6) * Math.PI * 2;
+        leaf.scale.set(1.1, 0.65, 1.1);
+        leaf.position.set(Math.cos(a) * 0.22, 1.25 + (i % 2) * 0.2, Math.sin(a) * 0.22);
+        leaf.castShadow = true;
+        p.add(leaf);
+      }
+
+      p.position.set(x, 0, z);
+      scene.add(p);
+    }
+    addLuxuryPlant(-4.4, -2.7);
+    addLuxuryPlant(4.4, -2.7);
+
+    // Subtle boutique entrance arch framing at the front
+    const doorMat = new THREE.MeshStandardMaterial({ color: 0xf9e5ea, roughness: 0.9 });
+    const welcomeMat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.018, 0.72), doorMat);
+    welcomeMat.position.set(0, 0.009, 3.6);
+    scene.add(welcomeMat);
+
+    /* ======================================================================
+       SECTION 5b: SCULPTED 3D SHOPPING BAG & SPARKLE PARTICLE BURST
+       Pink-and-gold luxury bag attached to the client's right hand bone.
+       ====================================================================== */
+
+    function createLuxuryShoppingBag() {
+      const bag = new THREE.Group();
+      bag.name = 'LuxuryShoppingBag';
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0xf29cb2,
+        roughness: 0.34,
+        metalness: 0.14,
+      });
+      const trimMat = goldMat;
+
+      // Tapered luxury paper bag body (hangs downward from handle pivot!)
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.13), bodyMat);
+      body.position.set(0, -0.25, 0);
+      body.castShadow = true;
+      body.receiveShadow = true;
+      bag.add(body);
+
+      // Gold bottom cuff & front emblem
+      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.286, 0.045, 0.136), trimMat);
+      cuff.position.set(0, -0.398, 0);
+      bag.add(cuff);
+
+      const emblem = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.015, 20), trimMat);
+      emblem.rotation.x = Math.PI / 2;
+      emblem.position.set(0, -0.24, 0.068);
+      bag.add(emblem);
+
+      // Double braided gold handles meeting at y = 0 (where the hand grips)
+      [-0.052, 0.052].forEach(zOff => {
+        const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.009, 8, 24, Math.PI), trimMat);
+        handle.position.set(0, -0.085, zOff);
+        handle.castShadow = true;
+        bag.add(handle);
+      });
+
+      return bag;
+    }
+
+    // Pink-and-gold sparkle particle burst (triggered on outfit swap & checkout)
+    const activeBursts = [];
+    function spawnSparkleBurst(origin, count = 48) {
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const velocities = [];
+      const palette = [
+        new THREE.Color(0xffd77b), // Gold
+        new THREE.Color(0xff9cb6), // Blush pink
+        new THREE.Color(0xfff4d6), // Champagne cream
+        new THREE.Color(0xe67b9b), // Rose
+      ];
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3 + 0] = origin.x + (Math.random() - 0.5) * 0.4;
+        positions[i * 3 + 1] = origin.y + 0.9 + (Math.random() - 0.5) * 0.6;
+        positions[i * 3 + 2] = origin.z + (Math.random() - 0.5) * 0.4;
+
+        const c = palette[i % palette.length];
+        colors[i * 3 + 0] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.8 + Math.random() * 1.9;
+        velocities.push(new THREE.Vector3(
+          Math.cos(angle) * speed,
+          0.9 + Math.random() * 2.2,
+          Math.sin(angle) * speed
+        ));
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.11,
+        vertexColors: true,
+        transparent: true,
+        opacity: 1,
+        depthWrite: false,
+      });
+
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+      activeBursts.push({ points, velocities, age: 0, lifetime: 1.25 });
+    }
+
+    function updateSparkles(dt) {
+      for (let i = activeBursts.length - 1; i >= 0; i--) {
+        const b = activeBursts[i];
+        b.age += dt;
+        const t = b.age / b.lifetime;
+        if (t >= 1) {
+          scene.remove(b.points);
+          b.points.geometry.dispose();
+          b.points.material.dispose();
+          activeBursts.splice(i, 1);
+          continue;
+        }
+        const pos = b.points.geometry.attributes.position;
+        for (let j = 0; j < b.velocities.length; j++) {
+          const v = b.velocities[j];
+          pos.array[j * 3 + 0] += v.x * dt;
+          pos.array[j * 3 + 1] += v.y * dt;
+          pos.array[j * 3 + 2] += v.z * dt;
+          v.y -= 2.4 * dt; // Soft glitter gravity
+        }
+        pos.needsUpdate = true;
+        b.points.material.opacity = 1 - t * t;
+      }
+    }
+
+    /* ======================================================================
+       SECTION 4: GLB LOADER & CHARACTER NORMALIZATION
+       Exact filenames verified from the root of degreatzchinasa-arch/fashion-.
+       Every character is normalized to 1.8 units tall with feet flat at y = 0.
+       ====================================================================== */
+
+    const MODEL_MANIFEST = [
+      {
+        id: 'attendant',
+        name: 'Stylist Ada',
+        file: 'HumanForge (1).glb',
+        role: 'attendant',
+      },
+      {
+        id: 'owambe',
+        name: 'Owambe Glam',
+        label: '₦185,000',
+        file: 'Fantasy.glb',
+        role: 'client',
+        price: 185000,
+        requestQuote: '“Owambe Glam”',
+        tint: 0xffeef2,
+      },
+      {
+        id: 'paris',
+        name: 'Paris Brunch',
+        label: '₦145,000',
+        file: 'HumanForge.glb',
+        role: 'client',
+        price: 145000,
+        requestQuote: '“Paris Brunch”',
+        tint: 0xfff8ee,
+      },
+      {
+        id: 'redcarpet',
+        name: 'Red Carpet',
+        label: '₦240,000',
+        file: 'HumanForge (2).glb',
+        role: 'client',
+        price: 240000,
+        requestQuote: '“Red Carpet”',
+        tint: 0xfff1f4,
+      },
+      {
+        id: 'couture',
+        name: 'Lagos Night',
+        label: '₦210,000',
+        file: 'wavespeed-character-20261223-181016.glb',
+        role: 'client',
+        price: 210000,
+        requestQuote: '“Lagos Night”',
+        tint: 0xfdf4e4,
+      },
+    ];
+
+    const TARGET_HEIGHT = 1.8;
+    const loader = new GLTFLoader();
+
+    // Normalized character wrappers stored by id
+    const characters = new Map();
+    let attendant = null;
+    let clientOptions = [];
+    let activeClient = null;
+    let shoppingBag = null;
+
+    // Locate right hand bone (with lower right arm fallback) across Mixamo, Unreal, and Wavespeed rigs
+    function findRightHandBone(root) {
+      const handCandidates = [
+        'RightHand',
+        'mixamorigRightHand',
+        'mixamorig:RightHand',
+        'Hand_R',
+        'hand_r',
+        'r_wrist',
+      ];
+      const armFallbacks = [
+        'RightForeArm',
+        'mixamorigRightForeArm',
+        'mixamorig:RightForeArm',
+        'lowerarm_r',
+        'r_lowarm',
+      ];
+
+      let foundHand = null;
+      let foundArm = null;
+      root.traverse(node => {
+        if (foundHand) return;
+        const name = node.name || '';
+        if (handCandidates.includes(name)) {
+          foundHand = node;
+        } else if (!foundArm && armFallbacks.includes(name)) {
+          foundArm = node;
+        }
+      });
+      return foundHand || foundArm;
+    }
+
+    // Wrap, scale to 1.8 units tall, seat feet flat at y = 0, and enable shadows
+    function normalizeCharacter(gltf, entry) {
+      const wrapper = new THREE.Group();
+      wrapper.name = `char_${entry.id}`;
+
+      const model = gltf.scene;
+      model.traverse(obj => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.material) {
+            obj.material.envMapIntensity = 1.1;
+          }
+        }
+      });
+
+      // Measure raw bounding box
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      // Uniformly scale so total height is exactly 1.8 units
+      const safeHeight = size.y > 0.001 ? size.y : 1.0;
+      const scaleFactor = TARGET_HEIGHT / safeHeight;
+      model.scale.setScalar(scaleFactor);
+
+      // Recompute scaled bounds so feet rest flat at y = 0 and X/Z are centered
+      model.updateMatrixWorld(true);
+      const scaledBox = new THREE.Box3().setFromObject(model);
+      const scaledCenter = new THREE.Vector3();
+      scaledBox.getCenter(scaledCenter);
+      model.position.x -= scaledCenter.x;
+      model.position.z -= scaledCenter.z;
+      model.position.y -= scaledBox.min.y;
+
+      wrapper.add(model);
+
+      // Setup AnimationMixer & detect Idle / Walk clips
+      const mixer = new THREE.AnimationMixer(model);
+      const clips = gltf.animations || [];
+      let idleAction = null;
+      let walkAction = null;
+
+      clips.forEach(clip => {
+        const lower = clip.name.toLowerCase();
+        if (lower.includes('walk') || lower.includes('run')) {
+          if (!walkAction || lower.includes('walk')) {
+            walkAction = mixer.clipAction(clip);
+            walkAction.timeScale = 1.4;
+          }
+        } else if (lower.includes('idle') || lower.includes('stand')) {
+          if (!idleAction) {
+            idleAction = mixer.clipAction(clip);
+          }
+        }
+      });
+
+      if (!idleAction && clips.length > 0 && clips[0] !== walkAction?.getClip()) {
+        idleAction = mixer.clipAction(clips[0]);
+      }
+
+      if (idleAction) {
+        idleAction.play();
+      }
+
+      return {
+        entry,
+        wrapper,
+        model,
+        mixer,
+        idleAction,
+        walkAction,
+        currentAction: idleAction,
+        rightHandBone: findRightHandBone(model),
+        hasWalkClip: Boolean(walkAction),
+        walkPhase: 0,
+        isMoving: false,
+        moveSpeed: 3.8,
+        targetPos: null,
+        targetRotY: 0,
+        onArrive: null,
+      };
+    }
+
+    function playClip(charObj, type) {
+      if (!charObj) return;
+      const next = type === 'walk' ? charObj.walkAction : charObj.idleAction;
+      if (!next || next === charObj.currentAction) return;
+      next.reset().fadeIn(0.14).play();
+      if (charObj.currentAction) {
+        charObj.currentAction.fadeOut(0.14);
+      }
+      charObj.currentAction = next;
+    }
+
+    let arrivalStarted = false;
+
+    function registerLoadedCharacter(charObj) {
+      if (!charObj) return;
+      const { entry } = charObj;
+
+      if (entry.role === 'attendant') {
+        attendant = charObj;
+        attendant.wrapper.position.copy(SPOTS.cashierBehind);
+        attendant.wrapper.rotation.y = 0.65;
+        scene.add(attendant.wrapper);
+        return;
+      }
+
+      // Add client outfit model cleanly in background
+      if (!clientOptions.includes(charObj)) {
+        charObj.wrapper.visible = false;
+        scene.add(charObj.wrapper);
+        clientOptions.push(charObj);
+        // Keep manifest order tidy for outfit buttons
+        clientOptions.sort((a, b) =>
+          MODEL_MANIFEST.findIndex(m => m.id === a.entry.id) -
+          MODEL_MANIFEST.findIndex(m => m.id === b.entry.id)
+        );
+        buildOutfitButtons();
+        if (selectedOutfitId) {
+          highlightOutfitButton(selectedOutfitId);
+        }
+      }
+
+      // Start the first VIP client walking in immediately once the first client model loads!
+      if (!arrivalStarted) {
+        arrivalStarted = true;
+        startClientArrival();
+      }
+    }
+
+    function loadAllModels() {
+      const promises = MODEL_MANIFEST.map((entry) => new Promise((resolve) => {
+        // Properly encode filenames containing spaces/parentheses (e.g. "HumanForge (1).glb")
+        const url = `./${encodeURIComponent(entry.file)}`;
+        loader.load(
+          url,
+          (gltf) => {
+            const charObj = normalizeCharacter(gltf, entry);
+            characters.set(entry.id, charObj);
+            registerLoadedCharacter(charObj);
+            resolve(charObj);
+          },
+          undefined,
+          (err) => {
+            console.warn(`Could not load ${entry.file}:`, err);
+            resolve(null);
+          }
+        );
+      }));
+
+      // Fallback if only the attendant model loaded
+      Promise.all(promises).then(() => {
+        if (!arrivalStarted && attendant) {
+          clientOptions = [attendant];
+          buildOutfitButtons();
+          arrivalStarted = true;
+          startClientArrival();
+        }
+      });
+    }
+
+    /* ======================================================================
+       SECTION 6: BOUTIQUE 4-STEP STATE MACHINE
+       States: ARRIVE -> SHOW_RACKS -> TRY_ON -> CHECKOUT
+       ====================================================================== */
+
+    const STATES = {
+      ARRIVE: 'ARRIVE',
+      SHOW_RACKS: 'SHOW_RACKS',
+      TRY_ON: 'TRY_ON',
+      CHECKOUT: 'CHECKOUT',
+    };
+
+    const SPOTS = {
+      door:          new THREE.Vector3(0.0, 0, 4.35),
+      cashierBehind: new THREE.Vector3(-4.05, 0, -0.18),
+      cashierFront:  new THREE.Vector3(-1.45, 0, 1.45),
+      rackStylist:   new THREE.Vector3(-0.72, 0, -1.55),
+      rackClient:    new THREE.Vector3(0.42, 0, -1.22),
+      mirrorStand:   new THREE.Vector3(2.42, 0, -0.35),
+    };
+
+    let currentState = STATES.ARRIVE;
+    let isBusy = false;
+    let coins = 0;
+    let clientsServed = 0;
+    let currentRequestIndex = 0;
+    let selectedOutfitId = null;
+
+    // Optional smooth camera glide targets
+    let cameraPosGoal = null;
+    let cameraTargetGoal = null;
+    let camTransitionActive = false;
+
+    const dockTitle = document.getElementById('dock-title');
+    const dockHint = document.getElementById('dock-hint');
+    const primaryBtn = document.getElementById('primary-action');
+    const outfitRow = document.getElementById('outfit-row');
+    const speechBubble = document.getElementById('speech-bubble');
+    const bubbleTag = document.getElementById('bubble-tag');
+    const bubbleText = document.getElementById('bubble-text');
+    const coinBalanceEl = document.getElementById('coin-balance');
+    const clientsCountEl = document.getElementById('clients-count');
+    const coinToast = document.getElementById('coin-toast');
+    const stepChips = Array.from(document.querySelectorAll('.step-chip'));
+
+    function setStepIndicator(activeIndex) {
+      stepChips.forEach((chip, i) => {
+        chip.classList.toggle('active', i === activeIndex);
+        chip.classList.toggle('done', i < activeIndex);
+      });
+    }
+
+    function walkCharacterTo(charObj, destination, finalRotY, speed = 3.8, onArrive = null) {
+      if (!charObj) return;
+      charObj.targetPos = destination.clone();
+      charObj.targetRotY = finalRotY;
+      charObj.moveSpeed = speed;
+      charObj.isMoving = true;
+      charObj.onArrive = onArrive;
+      playClip(charObj, 'walk');
+    }
+
+    function buildOutfitButtons() {
+      outfitRow.innerHTML = '';
+      clientOptions.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'outfit-btn';
+        btn.dataset.id = c.entry.id;
+        btn.innerHTML = `<strong>${c.entry.name}</strong><span>${c.entry.label || '₦150,000'}</span>`;
+        btn.addEventListener('click', () => handleOutfitSwap(c.entry.id));
+        outfitRow.appendChild(btn);
+      });
+    }
+
+    function highlightOutfitButton(id) {
+      outfitRow.querySelectorAll('.outfit-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.id === id);
+      });
+    }
+
+    function showToast(text) {
+      coinToast.textContent = text;
+      coinToast.classList.remove('show');
+      void coinToast.offsetWidth; // Reflow to restart animation
+      coinToast.classList.add('show');
+      setTimeout(() => coinToast.classList.remove('show'), 1800);
+    }
+
+    function detachShoppingBag() {
+      if (shoppingBag && shoppingBag.parent) {
+        shoppingBag.parent.remove(shoppingBag);
+      }
+      shoppingBag = null;
+    }
+
+    function attachShoppingBagToRightHand(charObj) {
+      detachShoppingBag();
+      if (!charObj) return;
+      shoppingBag = createLuxuryShoppingBag();
+
+      if (charObj.rightHandBone) {
+        // Attach directly to the character's right hand bone so it swings naturally!
+        charObj.rightHandBone.add(shoppingBag);
+        shoppingBag.position.set(0, -0.02, 0.03);
+        shoppingBag.rotation.set(0, 0, 0);
+        // Compensate for character scale inside bone space so bag stays true-to-life size
+        const worldScale = new THREE.Vector3();
+        charObj.rightHandBone.getWorldScale(worldScale);
+        const inv = worldScale.x > 0.001 ? 1 / worldScale.x : 1;
+        shoppingBag.scale.setScalar(inv);
+      } else {
+        // Fallback: attach gently to the right side of the character wrapper
+        shoppingBag.position.set(0.32, 0.92, 0.08);
+        charObj.wrapper.add(shoppingBag);
+      }
+    }
+
+    // STEP 1: Client arrives smoothly from the entrance door to the curved glass cashier
+    function startClientArrival() {
+      currentState = STATES.ARRIVE;
+      isBusy = true;
+      setStepIndicator(0);
+      outfitRow.classList.remove('visible');
+      detachShoppingBag();
+
+      // Rotate through loaded client models for each new VIP visit
+      const nextClient = clientOptions[currentRequestIndex % clientOptions.length];
+      const reqInfo = nextClient.entry;
+
+      clientOptions.forEach(c => (c.wrapper.visible = false));
+      activeClient = nextClient;
+      selectedOutfitId = reqInfo.id;
+      activeClient.wrapper.visible = true;
+      activeClient.wrapper.position.copy(SPOTS.door);
+      activeClient.wrapper.rotation.y = Math.PI; // Face into the boutique
+
+      // Return stylist behind the cashier if she stepped out
+      if (attendant && attendant !== activeClient) {
+        walkCharacterTo(attendant, SPOTS.cashierBehind, 0.65, 3.9);
+      }
+
+      dockTitle.textContent = 'Step 1 • VIP Arrival';
+      dockHint.textContent = 'A client is entering...';
+      primaryBtn.textContent = 'Client Arriving...';
+      primaryBtn.disabled = true;
+
+      bubbleTag.textContent = 'Client Request';
+      bubbleText.textContent = reqInfo.requestQuote || '“Owambe Glam”';
+      speechBubble.classList.add('visible');
+
+      walkCharacterTo(activeClient, SPOTS.cashierFront, -0.95, 3.8, () => {
+        isBusy = false;
+        dockHint.textContent = 'Tap to greet & guide to racks';
+        primaryBtn.textContent = 'Greet & Show Racks';
+        primaryBtn.disabled = false;
+      });
+    }
+
+    // STEP 2: Attendant walks to the golden clothing racks while the client follows
+    function goToShowRacks() {
+      if (isBusy) return;
+      currentState = STATES.SHOW_RACKS;
+      isBusy = true;
+      setStepIndicator(1);
+      speechBubble.classList.remove('visible');
+
+      dockTitle.textContent = 'Step 2 • Show Inventory';
+      dockHint.textContent = 'Escorting client to the racks...';
+      primaryBtn.textContent = 'Walking to Racks...';
+      primaryBtn.disabled = true;
+
+      let arrivals = 0;
+      const done = () => {
+        arrivals++;
+        if (arrivals >= 2 || attendant === activeClient) {
+          isBusy = false;
+          dockHint.textContent = 'Ready for the fitting mirror';
+          primaryBtn.textContent = 'Try On Outfits';
+          primaryBtn.disabled = false;
+        }
+      };
+
+      if (attendant && attendant !== activeClient) {
+        walkCharacterTo(attendant, SPOTS.rackStylist, 0.45, 3.8, done);
+      }
+      walkCharacterTo(activeClient, SPOTS.rackClient, -0.35, 3.5, done);
+    }
+
+    // STEP 3: Client walks to the fitting mirror; user can swap GLB outfits with sparkle burst
+    function goToTryOn() {
+      if (isBusy) return;
+      currentState = STATES.TRY_ON;
+      isBusy = true;
+      setStepIndicator(2);
+
+      dockTitle.textContent = 'Step 3 • Fitting Mirror';
+      dockHint.textContent = 'Walking to the gold mirror...';
+      primaryBtn.textContent = 'Heading to Mirror...';
+      primaryBtn.disabled = true;
+
+      walkCharacterTo(activeClient, SPOTS.mirrorStand, Math.PI / 2, 3.9, () => {
+        isBusy = false;
+        highlightOutfitButton(selectedOutfitId);
+        outfitRow.classList.add('visible');
+        spawnSparkleBurst(activeClient.wrapper.position, 44);
+        dockHint.textContent = 'Tap an outfit to swap looks';
+        primaryBtn.textContent = 'Complete Checkout';
+        primaryBtn.disabled = false;
+      });
+    }
+
+    // Swap GLB model in front of the fitting mirror with pink-and-gold sparkle burst
+    function handleOutfitSwap(targetId) {
+      if (currentState !== STATES.TRY_ON || isBusy) return;
+      const next = clientOptions.find(c => c.entry.id === targetId);
+      if (!next) return;
+
+      const pos = activeClient.wrapper.position.clone();
+      const rot = activeClient.wrapper.rotation.y;
+
+      activeClient.wrapper.visible = false;
+      activeClient = next;
+      selectedOutfitId = targetId;
+      activeClient.wrapper.position.copy(pos);
+      activeClient.wrapper.rotation.y = rot;
+      activeClient.wrapper.visible = true;
+      playClip(activeClient, 'idle');
+
+      highlightOutfitButton(targetId);
+      spawnSparkleBurst(pos, 56);
+    }
+
+    // STEP 4: Checkout — walk back to cashier, award ₦ coins, attach shopping bag, exit door
+    function goToCheckout() {
+      if (isBusy) return;
+      currentState = STATES.CHECKOUT;
+      isBusy = true;
+      setStepIndicator(3);
+      outfitRow.classList.remove('visible');
+
+      dockTitle.textContent = 'Step 4 • Checkout';
+      dockHint.textContent = 'Heading back to the cashier...';
+      primaryBtn.textContent = 'Completing Sale...';
+      primaryBtn.disabled = true;
+
+      // Attendant returns behind the curved glass cashier
+      if (attendant && attendant !== activeClient) {
+        walkCharacterTo(attendant, SPOTS.cashierBehind, 0.65, 4.2);
+      }
+
+      walkCharacterTo(activeClient, SPOTS.cashierFront, -0.95, 4.0, () => {
+        // Award Naira (₦) coins
+        const salePrice = activeClient.entry.price || 150000;
+        coins += salePrice;
+        clientsServed++;
+        coinBalanceEl.textContent = coins.toLocaleString('en-NG');
+        clientsCountEl.textContent = String(clientsServed);
+        showToast(`+₦${salePrice.toLocaleString('en-NG')}`);
+        spawnSparkleBurst(activeClient.wrapper.position, 64);
+
+        // Attach sculpted pink-and-gold shopping bag to her right hand bone
+        attachShoppingBagToRightHand(activeClient);
+
+        dockHint.textContent = 'Bag in hand — exiting boutique!';
+        primaryBtn.textContent = 'Thank You, VIP!';
+
+        // Brief joyful pause at cashier, then walk out the door swinging the bag
+        setTimeout(() => {
+          walkCharacterTo(activeClient, SPOTS.door, 0, 3.8, () => {
+            detachShoppingBag();
+            activeClient.wrapper.visible = false;
+            currentRequestIndex++;
+            isBusy = false;
+            dockTitle.textContent = 'Sale Complete!';
+            dockHint.textContent = 'Ready for the next VIP client';
+            primaryBtn.textContent = 'Welcome Next Client';
+            primaryBtn.disabled = false;
+          });
+        }, 280);
+      });
+    }
+
+    primaryBtn.addEventListener('click', () => {
+      if (isBusy) return;
+      if (currentState === STATES.ARRIVE) {
+        goToShowRacks();
+      } else if (currentState === STATES.SHOW_RACKS) {
+        goToTryOn();
+      } else if (currentState === STATES.TRY_ON) {
+        goToCheckout();
+      } else if (currentState === STATES.CHECKOUT) {
+        startClientArrival();
+      }
+    });
+
+    /* ======================================================================
+       SECTION 7: ANIMATION LOOP & RESIZE HANDLER
+       Updates character movement, animations, bag swing, sparkles, and
+       the floating 3D-to-2D speech bubble position.
+       ====================================================================== */
+
+    const clock = new THREE.Clock();
+    const projectedPos = new THREE.Vector3();
+
+    function updateCharacterMovement(charObj, dt) {
+      if (!charObj) return;
+      charObj.mixer.update(dt);
+
+      if (charObj.isMoving && charObj.targetPos) {
+        const current = charObj.wrapper.position;
+        const delta = new THREE.Vector3().subVectors(charObj.targetPos, current);
+        delta.y = 0;
+        const dist = delta.length();
+
+        if (dist < 0.06) {
+          current.x = charObj.targetPos.x;
+          current.z = charObj.targetPos.z;
+          charObj.wrapper.rotation.y = charObj.targetRotY;
+          charObj.isMoving = false;
+          charObj.targetPos = null;
+          playClip(charObj, 'idle');
+
+          if (charObj.onArrive) {
+            const cb = charObj.onArrive;
+            charObj.onArrive = null;
+            cb();
+          }
+        } else {
+          // Move smoothly & rotate to face direction of travel
+          const step = Math.min(dist, charObj.moveSpeed * dt);
+          delta.normalize();
+          current.addScaledVector(delta, step);
+
+          const desiredRot = Math.atan2(delta.x, delta.z);
+          let diff = desiredRot - charObj.wrapper.rotation.y;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          charObj.wrapper.rotation.y += diff * Math.min(1, dt * 14.0);
+
+          // Graceful procedural walk bob & sway for models without a built-in Walk clip
+          charObj.walkPhase += dt * 13.5;
+          if (!charObj.hasWalkClip) {
+            charObj.wrapper.position.y = Math.abs(Math.sin(charObj.walkPhase)) * 0.032;
+            charObj.wrapper.rotation.z = Math.sin(charObj.walkPhase) * 0.018;
+          }
+        }
+      } else {
+        // Gently settle back to flat floor y = 0 when idle
+        charObj.wrapper.position.y *= Math.max(0, 1 - dt * 10);
+        charObj.wrapper.rotation.z *= Math.max(0, 1 - dt * 10);
+      }
+
+      // Natural subtle shopping bag swing when attached to the active client
+      if (shoppingBag && charObj === activeClient) {
+        const swing = charObj.isMoving ? Math.sin(charObj.walkPhase) * 0.18 : 0;
+        updateShoppingBagTransform(charObj, swing);
+      }
+    }
+
+    function updateSpeechBubblePosition() {
+      if (!activeClient || !speechBubble.classList.contains('visible')) return;
+      projectedPos.copy(activeClient.wrapper.position);
+      projectedPos.y += 2.02;
+      projectedPos.project(camera);
+
+      const x = (projectedPos.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-projectedPos.y * 0.5 + 0.5) * window.innerHeight;
+      speechBubble.style.left = `${Math.max(85, Math.min(window.innerWidth - 85, x))}px`;
+      speechBubble.style.top = `${Math.max(125, Math.min(window.innerHeight - 165, y))}px`;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (camTransitionActive && cameraPosGoal && cameraTargetGoal) {
+        camera.position.lerp(cameraPosGoal, Math.min(1, dt * 5));
+        controls.target.lerp(cameraTargetGoal, Math.min(1, dt * 5));
+        if (camera.position.distanceTo(cameraPosGoal) < 0.05) {
+          camTransitionActive = false;
+        }
+      }
+
+      characters.forEach(c => updateCharacterMovement(c, dt));
+      updateSparkles(dt);
+      updateSpeechBubblePosition();
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Cancel camera reset glide when user interacts directly
+    controls.addEventListener('start', () => {
+      camTransitionActive = false;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Boot the boutique!
+    loadAllModels();
+    animate();
+  </script>
+</body>
+</html>
